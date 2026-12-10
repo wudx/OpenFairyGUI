@@ -204,7 +204,11 @@ function collectComponentReferences(
 		const sourcePackageId = child.getPackageId?.()?.trim();
 		if (sourceId) {
 			if (sourceId.startsWith('ui://')) addUiReference(target, ownerPackageId, sourceId, doc);
-			else {
+			else if (sourcePackageId && sourcePackageId !== ownerPackageId) {
+				// A child sourced from another package never references a local resource, even when the
+				// owner package declares a resource with the same id.
+				target.resourceKeys.add(`${sourcePackageId}:${sourceId}`);
+			} else {
 				target.localResourceIds.add(sourceId);
 				target.resourceKeys.add(`${sourcePackageId || ownerPackageId}:${sourceId}`);
 			}
